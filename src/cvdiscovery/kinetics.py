@@ -1,4 +1,4 @@
-"""Discrete state analysis adapted from the archived kinetics.py."""
+"""Discrete state analysis adapted from the SGOOP tutorial kinetics.py."""
 
 import numpy as np
 

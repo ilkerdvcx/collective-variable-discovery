@@ -2,7 +2,7 @@
 
 How much of a molecular trajectory can a single reaction coordinate retain? This research package scores linear projections of time-ordered descriptors using spectral gap optimization of order parameters (SGOOP). It also computes mass-weighted geometry, pairwise information distances, binned free energies and state visits.
 
-**Private evaluation version.** The examples use synthetic data. Redistribution rights for adapted research code remain under review. No license has been granted here.
+**Private evaluation version.** The examples use synthetic data. See [third-party MIT terms](THIRD_PARTY_NOTICES.md) for upstream components. Rights to research modifications remain under review. No project-wide license has been selected.
 
 ## Run a reproducible example
 
