@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cvdiscovery"
+version = "0.1.0"
+description = "Reaction coordinate analysis and spectral gap optimization for trajectory descriptors"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<3", "scipy>=1.15,<2"]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.8,<4"]
+md = ["mdtraj>=1.10,<2"]
+selection = ["scikit-learn>=1.4,<2"]
+test = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
