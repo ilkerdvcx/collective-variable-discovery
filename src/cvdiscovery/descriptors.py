@@ -56,3 +56,21 @@ def information_distance(x, y, *, bins, bandwidth, kernel="gaussian", weights=No
     if entropy <= 0:
         raise ValueError("Undefined distance for zero joint entropy")
     return max(0.0, float(1 - info / entropy))
+
+
+def restart_geometry(directory, topology, *groups, chunk=1000):
+    """Stream numbered DCD files in one anchor and return one value per frame."""
+    import mdtraj as md
+
+    from .data import restart_files
+
+    if type(chunk) is not int or chunk < 1:
+        raise ValueError("Chunk size must be a positive integer")
+    blocks = []
+    for segment in restart_files(directory):
+        before = len(blocks)
+        for trajectory in md.iterload(str(segment), top=str(topology), chunk=chunk):
+            blocks.append(geometry(trajectory, *groups))
+        if len(blocks) == before:
+            raise ValueError(f"No frames in {segment}")
+    return np.concatenate(blocks)

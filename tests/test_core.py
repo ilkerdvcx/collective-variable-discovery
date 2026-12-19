@@ -87,3 +87,11 @@ def test_repeat_search(calibrate):
     assert a.gap == pytest.approx(
         evaluate(x, a.coefficients / a.coefficients[0], Settings(4)).gap
     )
+
+
+def test_synthetic_legacy_gap():
+    rng = np.random.default_rng(0)
+    x = rng.uniform(size=(500, 2))
+    weights = rng.uniform(0.1, 1, len(x))
+    gap = evaluate(x, [1, 0.12], weights=weights, bias=[0, 1]).gap
+    assert gap == pytest.approx(0.006582644740585675, abs=1e-12)

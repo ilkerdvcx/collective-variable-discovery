@@ -35,3 +35,23 @@ def test_profile():
     np.testing.assert_allclose(
         fig.axes[0].lines[0].get_ydata(), -np.log([1 / 3, 2 / 3])
     )
+
+
+def test_dcd_roundtrip(tmp_path):
+    md = pytest.importorskip("mdtraj")
+    from cvdiscovery.descriptors import restart_geometry
+
+    top = md.Topology()
+    residue = top.add_residue("GLY", top.add_chain())
+    for name in ("CA", "C"):
+        top.add_atom(name, md.element.carbon, residue)
+    xyz = np.zeros((4, 2, 3))
+    xyz[:, 1, 0] = [0.1, 0.2, 0.3, 0.4]
+    traj = md.Trajectory(xyz, top)
+    pdb = tmp_path / "sample.pdb"
+    traj[0].save_pdb(str(pdb))
+    traj[2:].save_dcd(str(tmp_path / "mmvt.restart10.dcd"))
+    traj[:2].save_dcd(str(tmp_path / "mmvt.restart9.dcd"))
+    np.testing.assert_allclose(
+        restart_geometry(tmp_path, pdb, [0], [1], chunk=1), xyz[:, 1, 0], atol=1e-6
+    )
