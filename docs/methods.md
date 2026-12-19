@@ -1,0 +1,31 @@
+# Methods and API
+
+All modules are under `cvdiscovery`. Arrays use frames as rows. Numerical routines convert inputs to float64. No automatic standardization is applied.
+
+## Descriptors and sampling
+
+- `descriptors.geometry(traj, group1, group2[, group3])` takes zero-based atom index lists. Two mass centers give distance in nm. Three give the angle in radians at the second center. Coordinates are used as supplied, without minimum-image correction. Reconstruct whole molecules first.
+- `descriptors.restart_geometry(prod_directory, topology_path, [0], [1], chunk=1000)` streams one descriptor from numbered mmvt.restartN.dcd files. Empty files, duplicate indices and internal numbering gaps raise errors. Verify first and last segments, time step, frame overlap and atom order separately.
+- `descriptors.information_distance(x, y, bins=20, bandwidth=0.1)` fits a Gaussian KDE by default, evaluates a rectangular grid over the sampled ranges and normalizes grid mass. Distance is max(0, 1 − I(X,Y)/H(X,Y)). Choose bandwidth in feature units. Optional weights are per frame.
+- `data.project(descriptors, coefficients)` pairs mappings by name and returns the unnormalized matrix-vector product. `data.free_energy(samples, bins, weights=None)` returns masked −ln P and bin edges in each dimension. Energies are in kBT units with no offset or bin-volume correction. Empty bins are masked.
+- `kinetics.persistence(labels)` returns label and duration in frames. `commitment(visits, minimum)` filters noise labels (−1) and short visits. `count_path(visits, path)` counts overlapping label sequences. `landscape(p)` returns the historical well count and barrier indices for strict excursions above one thermal unit.
+
+## Spectrum
+
+`spectral.evaluate(X, coefficients, Settings(bins=20, wells=2, neighbors=1), weights=None, bias=None)` returns the direction, normalized mass p, positive-diagonal matrix S, sorted eigenvalues and dimensionless gap. The direction is proportional to (1, c₂, …). Optional nonnegative frame weights affect histogram masses. Each bias row is a prior direction. Divide each frame weight by the product of its occupied marginal bin probabilities along those directions. This is the archived heuristic, with no claim of general thermodynamic reweighting.
+
+For N frames with bin labels b and neighbor range d, the archived activity is
+
+    A = sum_t 1[|b(t+1) − b(t)| ≤ d] / N
+    μ = A / (2 sum_{k=1..d} sum_i sqrt(p_i p_{i+k}))
+    S_ij = −μ sqrt(p_i / p_j)     for 0 < |i−j| ≤ d
+
+All other off-diagonal entries vanish. Set the diagonal to make columns sum to zero. The physical sign convention for a continuous-time generator would use −S. The activity includes unchanged bins and uses N even though there are N−1 adjacent pairs. Frame weights do not enter that count.
+
+Sort eigenvalues in ascending order, retain λ > −1e−10 and positive exp(−λ). For w expected wells take decay factor w minus factor w+1 (one-based). Missing gaps return zero. Specify fewer wells than bins for a meaningful score. No time conversion is implied.
+
+## Search
+
+`optimize.optimize(X, settings, seed=17)` runs a pilot at T=0.01 for 49 hops (50 with bias), then three 200-hop replicas by default. Initial components are step/10 with step=1. Local minimizers have maxiter=10. Set replicas, hops and step explicitly for different budgets. Default production T=0 preserves the disabled calibration callback's effect. Opt in with calibrate=True to use mean absolute successive pilot score differences. T is an optimizer parameter.
+
+Search returns the best gap, coefficients divided by their signed largest-magnitude component, unbiased histogram well count, temperature and production minimization failure count. Divide coefficients by their first element before passing them back to evaluate. Inspect failures and repeat across seeds. Invalid trial histograms halt the search. Review sampling and bin resolution before trying again.
