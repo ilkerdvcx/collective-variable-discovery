@@ -1,5 +1,6 @@
 # Collective variable discovery
 
+[![Scientific Python tests](https://github.com/ilkerdvcx/collective-variable-discovery/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ilkerdvcx/collective-variable-discovery/actions/workflows/tests.yml)
 ![Python 3.12 tested](docs/figures/python.svg)
 [![Synthetic examples](docs/figures/data.svg)](examples/landscape.py)
 [![JupyterLab tutorials](docs/figures/lab.svg)](notebooks)
@@ -10,7 +11,7 @@
 
 ![Two synthetic basins and the projected free energy profile compared with the exact Gaussian mixture](docs/figures/landscape.png)
 
-**A known reference.** A hidden sign switches with probability 0.02 per frame. The plot uses 60,000 synthetic observations with Gaussian noise. White cells had no observations. The color scale saturates above 5 kBT. The right panel compares sampled bin masses with the exact mixture projected along the dashed line. Each −ln P curve starts from its own minimum. [Regenerate the figure](examples/landscape.py).
+**A known reference.** A hidden sign switches with probability 0.02 per frame. The plot uses 60,000 synthetic observations with Gaussian noise. White cells had no observations. The color scale saturates above 5 kBT. The right panel compares sampled bin masses with the exact mixture projected along the dashed line. Each −ln P curve is shifted to a minimum of zero. [Regenerate the figure](examples/landscape.py).
 
 ## Explore the tutorials
 
