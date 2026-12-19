@@ -20,3 +20,20 @@ A separate private comparison harness extracted selected definitions from the or
 No physical validation, historical simulation reproduction or speed measurement has been performed. The synthetic tests cannot establish appropriate descriptors, converged populations, correct anchor weights or reliable rates. The ASOP simulation loop, HIDR preparation, OpenMM execution, distributed AMINO selection, multidimensional state graphs and system-specific drivers remain outside this package. Their dependency versions, data provenance and integration behavior require separate review.
 
 Before publication confirm institutional and collaborator permission, rights to local adaptations and the appropriate license. Review every commit and the final archive again. Keep private trajectories, serialized calculations, original Git history and unpublished results outside this repository.
+
+## Synthetic projection checks
+
+The tutorial model emits observations from equally weighted Gaussians centered at ±(1, 0.65) with isotropic standard deviation 0.54. For a unit direction u the projected means are ±u·(1, 0.65) with unchanged standard deviation. The analytic reference integrates both Gaussian CDFs over each bin and conditions on the plotted range.
+
+```mermaid
+flowchart TD
+    A[Known two-state model] --> B[Seed 42]
+    A --> C[Seed 91]
+    B --> D[Scan slopes at fixed bin count]
+    D --> E[Choose maximum on first sample]
+    E --> F[Compare at selected slope]
+    C --> F
+    F --> G[Repeat across bin counts]
+```
+
+The tests check an orthogonal projection with zero mean in both states, deterministic sampling and an independent-emission histogram against analytic mass. Tutorial execution checks that fresh kernels produce plots and widgets. It does not establish physical kinetics or convergence on molecular data.

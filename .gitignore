@@ -38,3 +38,13 @@ results/
 *.pickle
 *.log
 *.ipynb
+
+# Reviewed tutorials and automation only
+!notebooks/01_landscape.ipynb
+!notebooks/02_projection.ipynb
+!.github/
+.github/*
+!.github/workflows/
+.github/workflows/*
+!.github/workflows/tests.yml
+!docs/figures/landscape.png

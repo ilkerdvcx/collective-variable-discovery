@@ -1,8 +1,38 @@
 # Collective variable discovery
 
-How much of a molecular trajectory can a single reaction coordinate retain? This research package scores linear projections of time-ordered descriptors using spectral gap optimization of order parameters (SGOOP). It also computes mass-weighted geometry, pairwise information distances, binned free energies and state visits.
+![Python 3.12 tested](docs/figures/python.svg)
+[![Synthetic examples](docs/figures/data.svg)](examples/landscape.py)
+[![JupyterLab tutorials](docs/figures/lab.svg)](notebooks)
 
-**Private evaluation version.** The examples use synthetic data. See [third-party MIT terms](THIRD_PARTY_NOTICES.md) for upstream components. Rights to research modifications remain under review. No project-wide license has been selected.
+**Can one reaction coordinate distinguish two molecular states?** `cvdiscovery` scores linear combinations of time-ordered molecular descriptors using spectral gap optimization of order parameters (SGOOP). Use it to calculate distances and angles, compare candidate projections and inspect where sampling limits your conclusions.
+
+[Quick start](#run-a-reproducible-example) · [Methods](docs/methods.md) · [Tests and limitations](docs/validation.md) · [Attribution](#provenance)
+
+![Two synthetic basins and the projected free energy profile compared with the exact Gaussian mixture](docs/figures/landscape.png)
+
+**A known reference.** A hidden sign switches with probability 0.02 per frame. The plot uses 60,000 synthetic observations with Gaussian noise. White cells had no observations. The color scale saturates above 5 kBT. The right panel compares sampled bin masses with the exact mixture projected along the dashed line. Each −ln P curve starts from its own minimum. [Regenerate the figure](examples/landscape.py).
+
+## Explore the tutorials
+
+| Notebook | Try this |
+| --- | --- |
+| [01 · Free energy landscape](notebooks/01_landscape.ipynb) | Rotate the projection until two distinct populations overlap. Change the resolution to examine the tails. |
+| [02 · Spectral gap sensitivity](notebooks/02_projection.ipynb) | Select a direction on one trajectory and inspect its score on an independent sample. |
+
+GitHub shows the source. Run the notebooks in JupyterLab for sliders and live plots. Clear cell outputs before committing. Both notebooks use only generated observations.
+
+```mermaid
+flowchart LR
+    A[MDTraj frames] --> B[Mass centers and angles]
+    B --> C[Ordered descriptors]
+    D[Synthetic model] --> C
+    C --> E[Linear projection]
+    E --> F[Free energy]
+    E --> G[MaxCal spectrum]
+    G --> H[Spectral gap]
+    H --> I[Basin hopping]
+    I --> E
+```
 
 ## Run a reproducible example
 
@@ -17,9 +47,18 @@ python -m pytest -q
 python examples/synthetic.py
 ```
 
-For numerical analysis alone install with `python -m pip install .`. The optional groups add MDTraj, scikit-learn, Matplotlib and pytest. Tests for absent extras skip. The constraints pin the tested direct dependencies. The full tested environment is in [environment.txt](environment.txt).
+For interactive tutorials, continue in the same environment.
 
-The example searches two independent uniform random features with a fixed seed, prints a gap and direction, and reports production minimization failures. Independent draws have no physical interpretation as a molecular trajectory. To inspect a known direction directly:
+```sh
+python -m pip install -c constraints.txt '.[tutorials]'
+python examples/landscape.py
+python examples/check_notebooks.py
+python -m jupyter lab notebooks/
+```
+
+For numerical analysis alone install with `python -m pip install .`. The optional groups add MDTraj, scikit-learn, Matplotlib and pytest. Tests for absent extras skip. The constraints pin the tested direct dependencies. The original test environment without the tutorial tools is in [environment.txt](environment.txt).
+
+The command-line example in `examples/synthetic.py` searches two independent uniform random features with a fixed seed, prints a gap and direction, and reports production minimization failures. Independent draws have no physical interpretation as a molecular trajectory. To inspect a known direction directly:
 
 ```python
 import numpy as np
