@@ -1,6 +1,7 @@
 """Mass-weighted descriptors and the AMINO pairwise distance."""
 
 import numpy as np
+
 from .data import array, frame_weights
 
 

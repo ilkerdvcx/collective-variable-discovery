@@ -3,7 +3,9 @@ P. Tiwary (algorithm) and P. Bravo Collado (contributor). See README.
 """
 
 from dataclasses import dataclass
+
 import numpy as np
+
 from .data import array, frame_weights
 
 

@@ -1,11 +1,13 @@
 """Seeded SciPy basin hopping with the CVE_dev.py replica schedule."""
 
 from dataclasses import dataclass
+
 import numpy as np
 from scipy.optimize import basinhopping
+
 from .data import array
 from .kinetics import landscape
-from .spectral import evaluate, Settings, histogram
+from .spectral import Settings, evaluate, histogram
 
 
 @dataclass(frozen=True)
@@ -17,9 +19,12 @@ class Search:
     failures: int
 
 
+DEFAULT_SETTINGS = Settings()
+
+
 def optimize(
     samples,
-    settings=Settings(),
+    settings=DEFAULT_SETTINGS,
     *,
     seed,
     step=1.0,

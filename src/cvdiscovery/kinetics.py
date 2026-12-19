@@ -1,6 +1,7 @@
 """Discrete state analysis adapted from the archived kinetics.py."""
 
 import numpy as np
+
 from .data import array
 
 
