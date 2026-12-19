@@ -24,3 +24,17 @@ results/
 *.pem
 *.key
 *.png
+
+# Private research archives and simulation output
+*.bundle
+*.zip
+*.tar*
+*.h5
+*.hdf5
+*.nc
+*.gro
+*.cif
+*.rst7
+*.pickle
+*.log
+*.ipynb

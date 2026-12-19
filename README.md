@@ -50,3 +50,5 @@ The recovered CVE workflow connects trajectory processing, spectral optimization
 - [Tiwary and Berne, PNAS (2016)](https://doi.org/10.1073/pnas.1600917113) describe SGOOP. The archived sgoop.py credits Zachary Smith as author, Pratyush Tiwary for the algorithm and Pablo Bravo Collado as contributor.
 - [Ravindra, Smith and Tiwary (2020)](https://doi.org/10.1039/C9ME00115H) describe AMINO. The archived amino_fast.py credits Ravindra and Smith as maintainers. Only its KDE pair distance is adapted here.
 - SciPy supplies basin hopping, scikit-learn supplies KDE and MDTraj supplies trajectory IO and centers of mass. SEEKR2 and OpenMM are separate simulation projects.
+
+See the [component licensing and release review](docs/rights.md).
