@@ -59,25 +59,24 @@ python -m jupyter lab notebooks/
 
 For numerical analysis alone install with `python -m pip install .`. The optional groups add MDTraj, scikit-learn, Matplotlib and pytest. Tests for absent extras skip. The constraints pin the tested direct dependencies. The original test environment without the tutorial tools is in [environment.txt](environment.txt).
 
-The command-line example in `examples/synthetic.py` searches two independent uniform random features with a fixed seed, prints a gap and direction, and reports production minimization failures. Independent draws have no physical interpretation as a molecular trajectory. To inspect a known direction directly:
+The example scans 180 directions in a synthetic two-state trajectory. With seed 42 and 20 bins, the highest valid gap occurs at 34°. The axis joining the emission centers lies at 33.02°. The agreement is a regression check for this model. The two angles can differ with sampling and bin count.
 
 ```python
-import numpy as np
-from cvdiscovery.spectral import Settings, evaluate
-from cvdiscovery.plot import profile
+from cvdiscovery.optimize import scan_angles
+from cvdiscovery.toy import trajectory
 
-x = np.random.default_rng(8).uniform(size=(1000, 2))
-result = evaluate(x, [1., 0.2], Settings(bins=8, wells=2))
-print(result.gap, result.direction)
-profile(result).savefig("profile.png")
+result = scan_angles(trajectory(seed=42))
+print(result.coefficients, result.gap, result.rejected)
 ```
+
+For descriptors in different units, try `standardize=True` and compare sensitivity. The returned coefficients apply to the original columns. See [search conventions](docs/methods.md#search) before interpreting the score.
 
 ## Scientific workflow
 
 1. Compute descriptors on consistent, chronologically ordered frames. Document imaging, alignment, sampling interval and feature units. Pairwise AMINO distances can identify potentially redundant observables.
-2. Choose a candidate direction. The implementation fixes its first coefficient to one, normalizes to unit length, projects the frames and estimates bin probabilities.
+2. Choose a candidate direction. Normalize the direction, project the frames and estimate bin probabilities.
 3. Construct a Maximum Caliber matrix and score the separation between slow and fast modes. Compare directions using the same sampling and binning conventions.
-4. Use seeded SciPy basin hopping to explore candidate directions. Check convergence, sensitivity to binning and stability on independent trajectories before assigning mechanistic meaning.
+4. Scan angles for two descriptors or use seeded SciPy basin hopping for larger sets. Check convergence, sensitivity to binning and stability on independent trajectories before assigning mechanistic meaning.
 
 A useful reaction coordinate can inform enhanced sampling or milestone placement. The MDTraj adapter reads numbered DCD restarts from a single SEEKR2 MMVT anchor. Pooling independently confined anchors can introduce artificial transitions and requires a separately justified weighting and kinetic model. This package does not launch SEEKR2 or estimate binding rates.
 
@@ -85,7 +84,7 @@ See [Methods and API](docs/methods.md) and [Evidence and limits](docs/validation
 
 ## Provenance
 
-The recovered CVE workflow connects trajectory processing, spectral optimization and simulation analysis. Individual authorship and institutional rights remain to be confirmed. This refactor separates those functions and adds explicit inputs, guards, seeded searches and tests.
+The recovered CVE workflow connects trajectory processing, spectral optimization and simulation analysis. The maintainer confirmed authorization to publish this version. See the licensing notes below for reuse terms. This refactor separates those functions and adds explicit inputs, guards, seeded searches and tests.
 
 - [Tiwary and Berne, PNAS (2016)](https://doi.org/10.1073/pnas.1600917113) describe SGOOP. The archived sgoop.py credits Zachary Smith as author, Pratyush Tiwary for the algorithm and Pablo Bravo Collado as contributor.
 - [Ravindra, Smith and Tiwary (2020)](https://doi.org/10.1039/C9ME00115H) describe AMINO. The archived amino_fast.py credits Ravindra and Smith as maintainers. Only its KDE pair distance is adapted here.

@@ -12,11 +12,32 @@ def persistence(labels):
     return np.column_stack((x[boundaries[:-1]], np.diff(boundaries)))
 
 
-def commitment(states, minimum):
+def commitment(states, minimum, *, max_gap=0):
     """Retain visits to nonnegative labels lasting at least minimum frames."""
     visits = array(states, 2)
     if visits.shape[1] != 2 or not np.isfinite(minimum) or minimum < 0:
         raise ValueError("Expected two columns and a nonnegative duration")
+    if type(max_gap) is not int or max_gap < 0:
+        raise ValueError("max_gap must be a nonnegative frame count")
+    if max_gap:
+        if np.any(visits[:, 1] <= 0) or np.any(visits[:, 1] % 1):
+            raise ValueError("Expected positive integer frame counts")
+        # Bridge a single short excursion only when both flanks are longer.
+        # Count observed frames in the state, excluding the interruption.
+        merged = []
+        for label, duration in visits:
+            if (
+                len(merged) >= 2
+                and merged[-2][0] == label
+                and label >= 0
+                and merged[-1][1] <= max_gap
+                and min(merged[-2][1], duration) > max_gap
+            ):
+                merged.pop()
+                merged[-1][1] += duration
+            else:
+                merged.append([label, duration])
+        visits = np.asarray(merged)
     return visits[(visits[:, 0] > -1) & (visits[:, 1] >= minimum)]
 
 

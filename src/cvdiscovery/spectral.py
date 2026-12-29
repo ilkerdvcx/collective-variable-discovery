@@ -41,12 +41,18 @@ def histogram(projection, bins, weights=None):
     return counts / counts.sum(), np.digitize(x, edges[:-1]) - 1
 
 
+class EmptyBinError(ValueError):
+    """A trial projection lacks support in at least one bin."""
+
+
 def generator(p, states, neighbors):
     """Construct the positive-diagonal, zero-column-sum MaxCal matrix."""
     p = array(p, 1)
     states = array(states, 1)
-    if not np.isclose(p.sum(), 1) or np.any(p <= 0):
-        raise ValueError(
+    if not np.isclose(p.sum(), 1) or np.any(p < 0):
+        raise ValueError("Expected normalized, nonnegative probabilities")
+    if np.any(p == 0):
+        raise EmptyBinError(
             "All bins must have positive mass. Review sampling or bin count."
         )
     if not 1 <= neighbors < len(p) or np.any(
@@ -75,6 +81,11 @@ def evaluate(samples, coefficients, settings=Settings(), *, weights=None, bias=N
     if len(rc) != x.shape[1] or len(x) < 2:
         raise ValueError("Need multiple frames and one coefficient per column")
     rc[0] = 1
+    return _spectrum(x, rc, settings, weights, bias)
+
+
+def _spectrum(x, rc, settings, weights, bias):
+    """Score an explicit nonzero direction on validated samples."""
     rc /= np.sqrt(sum(v**2 for v in rc))
     w = frame_weights(weights, len(x))
     if bias is not None:
