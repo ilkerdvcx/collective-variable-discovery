@@ -1,6 +1,6 @@
 # Methods and API
 
-All modules are under `cvdiscovery`. Arrays use frames as rows. Numerical routines convert inputs to float64. No automatic standardization is applied.
+All modules are under `cvdiscovery`. Arrays use frames as rows. Numerical routines convert inputs to float64. The default uses the input scales.
 
 ## Descriptors and sampling
 
@@ -28,4 +28,14 @@ Sort eigenvalues in ascending order, retain λ > −1e−10 and positive exp(−
 
 `optimize.optimize(X, settings, seed=17)` runs a pilot at T=0.01 for 49 hops (50 with bias), then three 200-hop replicas by default. Initial components are step/10 with step=1. Local minimizers have maxiter=10. Set replicas, hops and step explicitly for different budgets. Default production T=0 preserves the disabled calibration callback's effect. Opt in with calibrate=True to use mean absolute successive pilot score differences. T is an optimizer parameter.
 
-Search returns the best gap, coefficients divided by their signed largest-magnitude component, unbiased histogram well count, temperature and production minimization failure count. Divide coefficients by their first element before passing them back to evaluate. Inspect failures and repeat across seeds. Invalid trial histograms halt the search. Review sampling and bin resolution before trying again.
+Search returns the best gap, coefficients divided by their signed largest-magnitude component, unbiased histogram well count, temperature and production minimization failure count. Divide coefficients by their first element before passing them back to evaluate. Inspect failures and repeat across seeds. A zero failure count only reports SciPy status. Histogram objectives have plateaus where finite-difference gradients can vanish.
+
+For two descriptors, `scan_angles(X, directions=180)` evaluates an evenly spaced grid from 0° up to but excluding 180°. It includes the vertical axis on even grids and resolves exact ties in favor of the first valid angle. It returns the same result fields with temperature and minimizer failures set to zero. A vertical direction cannot be represented by the first-coefficient-fixed evaluate API. Use the returned gap directly.
+
+Both searches report rejected evaluations, including repeated and pilot calls in basin hopping. Direct evaluation raises EmptyBinError for zero bin mass. A trial with that exception receives loss +1 in basin hopping (valid loss is −gap) or is skipped on the grid. Calibration excludes invalid scores. Fewer than two valid pilot scores give T=0. No valid production solution raises EmptyBinError. Other input errors propagate.
+
+With standardize=True, both searches center each descriptor and divide by its unweighted population standard deviation. Constant columns raise an error. Prior bias directions are specified in input units. Search coefficients are mapped back by dividing by the column scales and normalized by the signed largest component. A raw projection differs from its standardized counterpart by an offset and scale. Fit on training data only and reuse the returned raw coefficients on independent samples. Standardizing changes the search grid and can change the selected solution.
+
+## Short visits
+
+The default commitment filter treats visits independently. With max_gap=1, a single one-frame interruption between longer visits to the same nonnegative state is bridged before filtering. Both flanks must exceed max_gap. The interrupted frame is excluded from the duration. Thus 4 A, 1 B, 4 A gives 8 A at minimum=5. This opt-in convention changes path statistics and should be reported.
